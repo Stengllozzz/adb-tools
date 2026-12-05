@@ -6,6 +6,7 @@
 ![Python](https://img.shields.io/badge/python-3.8%2B-3772FF?logo=python&logoColor=white)
 ![ADB](https://img.shields.io/badge/adb-platform--tools-3DDC84?logo=android&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-2ea44f)
+[![Скачать](https://img.shields.io/github/v/release/Stengllozzz/adb-tools?label=download&color=2ea44f)](https://github.com/Stengllozzz/adb-tools/releases/latest)
 
 > Скрипты созданы для удобства.
 > Автор не несёт ответственности за любой ущерб, вызванный использованием инструментов.
