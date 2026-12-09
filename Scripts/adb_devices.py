@@ -104,31 +104,36 @@ def main():
     
     os.system("cls")
 
-    with ThreadPoolExecutor(max_workers=2) as ex:
-        while True:
-            fut = {ex.submit(run_command, cmd): t for t, cmd, _, _ in jobs}
-            res = {fut[f]: f.result() for f in fut}
-            
-            buffer = []
-            t_st = datetime.now().strftime("%H:%M:%S.%f")[:-3]
-            
-            buffer.append(f"{C_CYAN}╔══════════════════════════════════════════════════╗{C_RESET}{EL}")
-            buffer.append(f"{C_CYAN}║         ANDROID DEVICE MONITOR (LIGHT)           ║{C_RESET}{EL}")
-            buffer.append(f"{C_CYAN}╚══════════════════════════════════════════════════╝{C_RESET}{EL}")
-            buffer.append(f" 🕒 Время: {C_WHITE}{t_st}{C_RESET} | Обновление: {C_GREEN}{INTERVAL}с{C_RESET}{EL}")
-            buffer.append(f"{EL}")
+    try:
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            while True:
+                fut = {ex.submit(run_command, cmd): t for t, cmd, _, _ in jobs}
+                res = {fut[f]: f.result() for f in fut}
 
-            for title, _, color, mode in jobs:
-                b_lines = format_block(title, res[title], color, mode)
-                buffer.extend(b_lines)
+                buffer = []
+                t_st = datetime.now().strftime("%H:%M:%S.%f")[:-3]
+
+                buffer.append(f"{C_CYAN}╔══════════════════════════════════════════════════╗{C_RESET}{EL}")
+                buffer.append(f"{C_CYAN}║         ANDROID DEVICE MONITOR (LIGHT)           ║{C_RESET}{EL}")
+                buffer.append(f"{C_CYAN}╚══════════════════════════════════════════════════╝{C_RESET}{EL}")
+                buffer.append(f" 🕒 Время: {C_WHITE}{t_st}{C_RESET} | Обновление: {C_GREEN}{INTERVAL}с{C_RESET}{EL}")
                 buffer.append(f"{EL}")
 
-            buffer.append(f" {C_GRAY}[ Для выхода нажмите Ctrl+C ]{C_RESET}{EL}")
+                for title, _, color, mode in jobs:
+                    b_lines = format_block(title, res[title], color, mode)
+                    buffer.extend(b_lines)
+                    buffer.append(f"{EL}")
 
-            sys.stdout.write("\033[H" + "\n".join(buffer) + "\033[J")
-            sys.stdout.flush()
-            
-            time.sleep(INTERVAL)
+                buffer.append(f" {C_GRAY}[ Для выхода нажмите Ctrl+C ]{C_RESET}{EL}")
+
+                sys.stdout.write("\033[H" + "\n".join(buffer) + "\033[J")
+                sys.stdout.flush()
+
+                time.sleep(INTERVAL)
+    except KeyboardInterrupt:
+        # Ctrl+C не должен ронять главное меню
+        sys.stdout.write(f"{C_RESET}\n\n ❌ Мониторинг завершён.\n")
+        sys.stdout.flush()
 
 if __name__ == "__main__":
     try:
