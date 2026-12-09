@@ -161,7 +161,6 @@ adb-tools/
    ├─ fastboot_bootloader_info.py # загрузчик и Fastboot
    ├─ adb_app_manager.py         # установка и удаление приложений
    ├─ adb_backup.py              # бэкап медиа и APK
-   ├─ adb_backup_ksu.py          # вариант бэкапа с дампом разделов (Root/KernelSU)
    ├─ adb_tweak_master.py        # твики без Root
    └─ adb_root.py                # дамп разделов
 ```

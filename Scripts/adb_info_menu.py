@@ -118,14 +118,14 @@ def _wait_for_device() -> str | None:
             print()
             while True:
                 try:
-                    raw = input("  Выбери номер устройства: ").strip()
+                    raw = input("  Выберите номер устройства: ").strip()
                 except (EOFError, KeyboardInterrupt):
                     return None
                 if raw.isdigit() and 1 <= int(raw) <= len(devices):
                     return devices[int(raw) - 1][0]
-                print("  Введи номер из списка.")
+                print("  Введите номер из списка.")
 
-        msg = "  Ожидание устройства..."
+        msg = "  Ожидание устройства...  (Ctrl+C — прервать поиск)"
         if msg != last_msg:
             print(f"\r{msg}", end="", flush=True)
             last_msg = msg
@@ -799,7 +799,7 @@ def show_packages(serial: str) -> None:
         title = "Системные приложения"
     elif choice == "3":
         try:
-            query = input("  Введи часть имени пакета: ").strip()
+            query = input("  Введите часть имени пакета: ").strip()
         except (EOFError, KeyboardInterrupt):
             return
         raw   = _shell(serial, f"pm list packages | grep -i {query}", timeout=15)
@@ -875,7 +875,7 @@ def main() -> int:
         print(f"  adb не найден.")
         print(f"  Проверьте наличие {ADB} или добавьте adb в PATH.")
         try:
-            input("\n  Нажми Enter для выхода...")
+            input("\n  Нажмите Enter для выхода...")
         except (EOFError, KeyboardInterrupt):
             pass
         return 1
@@ -914,7 +914,7 @@ def main() -> int:
                 clear_screen()
                 print("\n  Устройство отключено.")
                 try:
-                    input("  Нажми Enter для выхода...")
+                    input("  Нажмите Enter для выхода...")
                 except (EOFError, KeyboardInterrupt):
                     pass
                 return 0
@@ -924,7 +924,7 @@ def main() -> int:
                 clear_screen()
                 action(serial)
                 try:
-                    input("\n  Нажми Enter, чтобы вернуться в меню...")
+                    input("\n  Нажмите Enter, чтобы вернуться в меню...")
                 except (EOFError, KeyboardInterrupt):
                     print("\n  Выход.")
                     return 0
@@ -933,9 +933,9 @@ def main() -> int:
             else:
                 clear_screen()
                 print(f"\n  Неизвестная команда: «{choice}».")
-                print("  Введи число от 0 до 7.")
+                print("  Введите число от 0 до 7.")
                 try:
-                    input("\n  Нажми Enter, чтобы вернуться в меню...")
+                    input("\n  Нажмите Enter, чтобы вернуться в меню...")
                 except (EOFError, KeyboardInterrupt):
                     print("\n  Выход.")
                     return 0

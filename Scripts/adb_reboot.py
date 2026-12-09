@@ -215,7 +215,7 @@ def reboot(target: str, monitor: DeviceMonitor) -> None:
 
     if mode == "none":
         print("  Устройство не найдено ни в adb, ни в fastboot.")
-        print("  Проверь кабель, драйверы и что USB-отладка включена.")
+        print("  Проверьте кабель, драйверы и что USB-отладка включена.")
         return
 
     if state == "unauthorized":
@@ -316,20 +316,27 @@ def _draw_menu(monitor: DeviceMonitor) -> None:
 #  Неблокирующий ввод (Windows)
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _read_input_with_timeout(prompt: str, timeout: float) -> str | None:
+def _read_input_with_timeout(
+    prompt: str,
+    timeout: float,
+    buf: list[str],
+    show_prompt: bool = True,
+) -> str | None:
     """
-    Выводит prompt и ждёт ввода не дольше timeout секунд.
-    Возвращает строку если пользователь нажал Enter,
-    или None если истёк таймаут (нужна перерисовка меню).
+    Ждёт ввода не дольше timeout секунд, сохраняя набранный текст между вызовами.
+    Возвращает строку после Enter или None при таймауте.
+
+    prompt выводится только при show_prompt=True, чтобы не дублировать его
+    на каждом тике опроса устройства.
 
     На Windows используем msvcrt, на Unix — select.
     """
-    sys.stdout.write(prompt)
-    sys.stdout.flush()
+    if show_prompt:
+        sys.stdout.write(prompt)
+        sys.stdout.flush()
 
     if os.name == "nt":
         import msvcrt
-        buf   = []
         start = time.monotonic()
         while True:
             if msvcrt.kbhit():
@@ -337,7 +344,9 @@ def _read_input_with_timeout(prompt: str, timeout: float) -> str | None:
                 if ch in ("\r", "\n"):
                     sys.stdout.write("\n")
                     sys.stdout.flush()
-                    return "".join(buf).strip()
+                    line = "".join(buf).strip()
+                    buf.clear()
+                    return line
                 if ch == "\x03":        # Ctrl+C
                     raise KeyboardInterrupt
                 if ch == "\x08":        # Backspace
@@ -351,7 +360,9 @@ def _read_input_with_timeout(prompt: str, timeout: float) -> str | None:
     else:
         ready, _, _ = select.select([sys.stdin], [], [], timeout)
         if ready:
-            return sys.stdin.readline().strip()
+            line = sys.stdin.readline().strip()
+            buf.clear()
+            return line
         return None
 
 
@@ -367,9 +378,9 @@ def main() -> int:
         print("Не найдены файлы:")
         for m in missing:
             print(f"  {m}")
-        print("Сначала запусти скрипт установки platform-tools.")
+        print("Сначала запустите скрипт установки platform-tools.")
         try:
-            input("\nНажми Enter для выхода...")
+            input("\nНажмите Enter для выхода...")
         except (EOFError, KeyboardInterrupt):
             pass
         return 1
@@ -381,21 +392,36 @@ def main() -> int:
     time.sleep(POLL_INTERVAL * 0.9)
 
     actions = {"1": "bootloader", "2": "recovery", "3": "system"}
+    input_buf: list[str] = []
+    prompt_shown = False
+    need_draw = True
 
     try:
         while True:
-            monitor.changed.clear()
-            clear_screen()
-            _draw_menu(monitor)
+            if need_draw:
+                clear_screen()
+                monitor.changed.clear()
+                _draw_menu(monitor)
+                need_draw = False
+                prompt_shown = False
 
-            # Ждём ввода; если пришёл сигнал changed — перерисовываем без ввода
-            choice = _read_input_with_timeout("  Выбор: ", timeout=POLL_INTERVAL)
+            # Ждём ввода; меню перерисовываем только при изменении состояния
+            choice = _read_input_with_timeout(
+                "  Выбор: ",
+                timeout=POLL_INTERVAL,
+                buf=input_buf,
+                show_prompt=not prompt_shown,
+            )
+            prompt_shown = True
 
             if choice is None:
-                # Таймаут — проверяем, изменилось ли состояние
                 if monitor.changed.is_set():
-                    continue   # перерисовать меню
-                continue       # нет изменений — просто снова ждём
+                    input_buf.clear()
+                    need_draw = True
+                continue
+
+            prompt_shown = False
+            need_draw = True
 
             # — — — обработка выбора — — —
 
@@ -407,7 +433,7 @@ def main() -> int:
                 clear_screen()
                 reboot(actions[choice], monitor)
                 try:
-                    input("\n  Нажми Enter, чтобы вернуться в меню...")
+                    input("\n  Нажмите Enter, чтобы вернуться в меню...")
                 except (EOFError, KeyboardInterrupt):
                     print("\n  Выход.")
                     return 0
@@ -417,9 +443,9 @@ def main() -> int:
             else:
                 clear_screen()
                 print(f"  Неизвестная команда: «{choice}».")
-                print("  Введи 1, 2, 3 или 0.")
+                print("  Введите 1, 2, 3 или 0.")
                 try:
-                    input("\n  Нажми Enter, чтобы вернуться в меню...")
+                    input("\n  Нажмите Enter, чтобы вернуться в меню...")
                 except (EOFError, KeyboardInterrupt):
                     print("\n  Выход.")
                     return 0

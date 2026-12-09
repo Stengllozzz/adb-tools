@@ -409,7 +409,7 @@ def op_fastboot_info(serial: str, model: str) -> None:
     print("  Подсказки:")
     print("    partition-size:boot — важно перед прошивкой Magisk / boot.img")
     print("    slot-count = 2      — A/B: нужно прошивать оба слота")
-    print("    dm-verity enforcing — отключи перед патчем /system")
+    print("    dm-verity enforcing — отключите перед патчем /system")
     print("    vbmeta digest       — сравни до/после прошивки для проверки")
     print("  " + "─" * 44)
 
@@ -418,13 +418,25 @@ def op_fastboot_info(serial: str, model: str) -> None:
 #  Неблокирующий ввод (Windows / Unix)
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _read_input_with_timeout(prompt: str, timeout: float) -> str | None:
-    sys.stdout.write(prompt)
-    sys.stdout.flush()
+def _read_input_with_timeout(
+    prompt: str,
+    timeout: float,
+    buf: list[str],
+    show_prompt: bool = True,
+) -> str | None:
+    """
+    Ждёт ввода не дольше timeout секунд, сохраняя набранный текст между вызовами.
+    Возвращает строку после Enter или None при таймауте.
+
+    prompt выводится только при show_prompt=True, чтобы не дублировать его
+    на каждом тике опроса устройства.
+    """
+    if show_prompt:
+        sys.stdout.write(prompt)
+        sys.stdout.flush()
 
     if os.name == "nt":
         import msvcrt
-        buf   = []
         start = time.monotonic()
         while True:
             if msvcrt.kbhit():
@@ -432,7 +444,9 @@ def _read_input_with_timeout(prompt: str, timeout: float) -> str | None:
                 if ch in ("\r", "\n"):
                     sys.stdout.write("\n")
                     sys.stdout.flush()
-                    return "".join(buf).strip()
+                    line = "".join(buf).strip()
+                    buf.clear()
+                    return line
                 if ch == "\x03":
                     raise KeyboardInterrupt
                 if ch == "\x08":
@@ -447,7 +461,9 @@ def _read_input_with_timeout(prompt: str, timeout: float) -> str | None:
         import select
         ready, _, _ = select.select([sys.stdin], [], [], timeout)
         if ready:
-            return sys.stdin.readline().strip()
+            line = sys.stdin.readline().strip()
+            buf.clear()
+            return line
         return None
 
 
@@ -518,7 +534,7 @@ def _draw_menu(monitor: DeviceMonitor) -> None:
 
 def pause() -> None:
     try:
-        input("\n  Нажми Enter, чтобы закрыть окно...")
+        input("\n  Нажмите Enter, чтобы закрыть окно...")
     except (EOFError, KeyboardInterrupt):
         pass
 
@@ -529,7 +545,7 @@ def main() -> int:
         print("Не найдены файлы:")
         for m in missing:
             print(f"  {m}")
-        print("Сначала запусти скрипт установки platform-tools.")
+        print("Сначала запустите скрипт установки platform-tools.")
         pause()
         return 1
 
@@ -539,18 +555,35 @@ def main() -> int:
     # Ждём первого опроса
     time.sleep(POLL_INTERVAL * 0.9)
 
+    input_buf: list[str] = []
+    prompt_shown = False
+    need_draw = True
+
     try:
         while True:
-            monitor.changed.clear()
-            clear_screen()
-            _draw_menu(monitor)
+            if need_draw:
+                clear_screen()
+                monitor.changed.clear()
+                _draw_menu(monitor)
+                need_draw = False
+                prompt_shown = False
 
-            choice = _read_input_with_timeout("  Выбор: ", timeout=POLL_INTERVAL)
+            choice = _read_input_with_timeout(
+                "  Выбор: ",
+                timeout=POLL_INTERVAL,
+                buf=input_buf,
+                show_prompt=not prompt_shown,
+            )
+            prompt_shown = True
 
             if choice is None:
                 if monitor.changed.is_set():
-                    continue
+                    input_buf.clear()
+                    need_draw = True
                 continue
+
+            prompt_shown = False
+            need_draw = True
 
             # — — — обработка — — —
 
@@ -570,7 +603,7 @@ def main() -> int:
                     print("\n  Устройство не найдено.")
                     print("  Переведите устройство в Bootloader / fastboot.")
                 try:
-                    input("\n  Нажми Enter, чтобы вернуться в меню...")
+                    input("\n  Нажмите Enter, чтобы вернуться в меню...")
                 except (EOFError, KeyboardInterrupt):
                     return 0
                 continue
@@ -597,19 +630,19 @@ def main() -> int:
                 else:
                     clear_screen()
                     print(f"\n  Неизвестная команда: «{choice}».")
-                    print("  Введи 1, 2, 3 или 0.")
+                    print("  Введите 1, 2, 3 или 0.")
 
                 try:
-                    input("\n  Нажми Enter, чтобы вернуться в меню...")
+                    input("\n  Нажмите Enter, чтобы вернуться в меню...")
                 except (EOFError, KeyboardInterrupt):
                     return 0
 
             elif choice not in ("",):
                 clear_screen()
                 print(f"\n  Неизвестная команда: «{choice}».")
-                print("  Введи 1, 2, 3, 4 или 0.")
+                print("  Введите 1, 2, 3, 4 или 0.")
                 try:
-                    input("\n  Нажми Enter, чтобы вернуться в меню...")
+                    input("\n  Нажмите Enter, чтобы вернуться в меню...")
                 except (EOFError, KeyboardInterrupt):
                     return 0
 

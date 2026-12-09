@@ -771,8 +771,9 @@ def screen_device_wait() -> Optional[str]:
         if unauthorized:
             print("   Устройство ждёт разрешения отладки.")
             print("   Подтвердите доступ на экране телефона.")
+            print("   Ctrl+C — прервать поиск.")
         else:
-            print("   Ожидание устройства...  (Ctrl+C для выхода)")
+            print("   Ожидание устройства...  (Ctrl+C — прервать поиск)")
         try:
             time.sleep(1.5)
         except KeyboardInterrupt:

@@ -60,7 +60,7 @@ _PY_REG_ROOTS = [
 def pause() -> None:
     """Ждёт Enter, чтобы окно не закрывалось при двойном клике."""
     try:
-        input("\nНажми Enter, чтобы закрыть окно...")
+        input("\nНажмите Enter, чтобы закрыть окно...")
     except (EOFError, KeyboardInterrupt):
         pass
 
@@ -228,7 +228,7 @@ def install_7zip() -> bool:
         print(f"  Установлен: {SEVEN_ZIP_EXE}")
         return True
 
-    print("  [!] Установка не подтвердилась — проверь вручную.")
+    print("  [!] Установка не подтвердилась — проверьте вручную.")
     return False
 
 
@@ -504,7 +504,7 @@ def main() -> int:
     # ── Шаг 2: запрос прав администратора ────────────────────────────────────
     if not is_admin():
         print("Требуются права администратора.")
-        print("Сейчас появится окно UAC — нажми «Да»...")
+        print("Сейчас появится окно UAC — нажмите «Да»...")
         print()
         elevate_and_exit()  # не возвращается
 
@@ -528,13 +528,13 @@ def main() -> int:
 
     if all(results.values()):
         print()
-        print("Всё готово! Открой новое окно CMD или PowerShell и проверь:")
+        print("Всё готово! Откройте новое окно CMD или PowerShell и проверьте:")
         print("    adb version")
         print("    python --version")
         return 0
     else:
         print()
-        print("Некоторые шаги не удались — смотри сообщения выше.")
+        print("Некоторые шаги не удались — смотрите сообщения выше.")
         return 1
 
 

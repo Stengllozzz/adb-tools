@@ -134,6 +134,7 @@ def _wait_for_device(poll: float = POLL_INTERVAL) -> str | None:
     Возвращает серийник или None при Ctrl+C.
     """
     print()
+    print("  Подключите телефон и разрешите отладку по USB.")
     last_msg = ""
     while True:
         devices = [(s, st) for s, st in _list_devices() if st == "device"]
@@ -155,14 +156,14 @@ def _wait_for_device(poll: float = POLL_INTERVAL) -> str | None:
             print()
             while True:
                 try:
-                    raw = input("  Выбери номер устройства: ").strip()
+                    raw = input("  Выберите номер устройства: ").strip()
                 except (EOFError, KeyboardInterrupt):
                     return None
                 if raw.isdigit() and 1 <= int(raw) <= len(devices):
                     return devices[int(raw) - 1][0]
-                print("  Введи номер из списка.")
+                print("  Введите номер из списка.")
 
-        msg = "  Ожидание устройства... (подключи телефон и разреши отладку)"
+        msg = "  Ожидание устройства...  (Ctrl+C — прервать поиск)"
         if msg != last_msg:
             print(f"\r{msg}", end="", flush=True)
             last_msg = msg
@@ -217,7 +218,7 @@ def _choose_level() -> str:
     print("  " + "─" * 38)
     while True:
         try:
-            raw = input("  Выбери уровень [по умолчанию — V (всё)]: ").strip()
+            raw = input("  Выберите уровень [по умолчанию — V (всё)]: ").strip()
         except (EOFError, KeyboardInterrupt):
             return "V"
         if raw == "":
@@ -226,7 +227,7 @@ def _choose_level() -> str:
             return raw.upper()
         if raw.isdigit() and 1 <= int(raw) <= len(keys):
             return keys[int(raw) - 1]
-        print("  Введи номер (1–6) или букву уровня (V/D/I/W/E/F).")
+        print("  Введите номер (1–6) или букву уровня (V/D/I/W/E/F).")
 
 
 def configure_filters(serial: str) -> dict:
@@ -289,7 +290,7 @@ def configure_filters(serial: str) -> dict:
 
         if choice == "5":
             print()
-            print("  Введи теги через запятую.")
+            print("  Введите теги через запятую.")
             print("  Примеры: ActivityManager, Bluetooth, WiFi, dalvikvm")
             raw = _ask("Теги")
             if not raw:
@@ -301,7 +302,7 @@ def configure_filters(serial: str) -> dict:
 
         if choice == "6":
             print()
-            print("  Введи текст или regex для поиска в сообщениях.")
+            print("  Введите текст или regex для поиска в сообщениях.")
             print("  Примеры: crash, Exception, battery, NullPointer")
             raw = _ask("Текст / regex")
             if not raw:
@@ -342,7 +343,7 @@ def configure_filters(serial: str) -> dict:
             return {"level": level, "tags": tags, "msg_re": msg_re,
                     "package": pkg, "pids": set(), "clear": clr, "output": out}
 
-        print("  Введи число от 1 до 7.")
+        print("  Введите число от 1 до 7.")
         time.sleep(0.8)
 
 
@@ -485,9 +486,9 @@ def run_logcat(serial: str, filters: dict) -> int:
 def main() -> int:
     if not _tool_available():
         print(f"  adb не найден: {ADB}")
-        print("  Сначала запусти скрипт установки platform-tools.")
+        print("  Сначала запустите скрипт установки platform-tools.")
         try:
-            input("\n  Нажми Enter для выхода...")
+            input("\n  Нажмите Enter для выхода...")
         except (EOFError, KeyboardInterrupt):
             pass
         return 1

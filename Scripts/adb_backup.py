@@ -379,7 +379,7 @@ def screen_device_wait() -> Optional[str]:
                 return devs[int(raw) - 1][0]
             continue
 
-        print("   Ожидание устройства...  (Ctrl+C для выхода)")
+        print("   Ожидание устройства...  (Ctrl+C — прервать поиск)")
         try:
             time.sleep(1.5)
         except KeyboardInterrupt:

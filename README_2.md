@@ -22,7 +22,6 @@
   - [fastboot_bootloader_info.py — загрузчик и Fastboot](#fastboot_bootloader_infopy--загрузчик-и-fastboot)
   - [adb_app_manager.py — приложения](#adb_app_managerpy--приложения)
   - [adb_backup.py — бэкап медиа и APK](#adb_backuppy--бэкап-медиа-и-apk)
-  - [adb_backup_ksu.py — бэкап с разделами](#adb_backup_ksupy--бэкап-с-разделами)
   - [adb_tweak_master.py — твики без Root](#adb_tweak_masterpy--твики-без-root)
   - [adb_root.py — дамп разделов](#adb_rootpy--дамп-разделов)
 - [Возможные проблемы](#возможные-проблемы)
@@ -267,16 +266,6 @@ Desktop\Phone_Backup\[Бренд_Модель]_[дата_время]\
 ```
 
 Образы системных разделов в этой утилите не создаются — для них есть `adb_root.py`.
-
----
-
-### `adb_backup_ksu.py` — бэкап с разделами
-
-Расширенный вариант бэкапа: кроме медиафайлов и APK, умеет сохранять образы системных разделов.
-
-Медиа и APK копируются как обычно. Для образов разделов нужен **Root** (Magisk, KernelSU, APatch, SuperSU) или **кастомный recovery** (TWRP, OrangeFox).
-
-Используйте его, если нужно сделать полный бэкап «всё в одном». Если нужен только дамп разделов — удобнее отдельный `adb_root.py`.
 
 ---
 
